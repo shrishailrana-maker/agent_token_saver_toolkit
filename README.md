@@ -699,7 +699,7 @@ This Debian/Ubuntu setup has 8 numbered steps (Step 1 of 8 to Step 8 of 8), show
 | Block | Need | What it installs or checks |
 | --- | --- | --- |
 | L0 | Essential | Installs apt packages for build basics, search, data, docs/media, Python, and transfer tools. |
-| L1 | Essential | Installs Linuxbrew and newer agent tools that apt may not provide well. |
+| L1 | Essential | Installs Linuxbrew and newer agent tools that apt may not provide well, including `hyperfine` and `shfmt`. |
 | L2 | Essential | Installs uv tools, Graphify, and the agent Python environment. |
 | L3 | Essential | Configures rclone and verifies the installed essentials. |
 | L4 | Need for .NET | Installs the Microsoft package repo, .NET SDK, PowerShell, and .NET global tools. |
@@ -709,16 +709,16 @@ This Debian/Ubuntu setup has 8 numbered steps (Step 1 of 8 to Step 8 of 8), show
 
 ### Step 1 of 8 - [Essential] L0 - apt base tools
 
-Installs the Debian/Ubuntu base tools for builds, search, data, docs/media, Python, and transfer. This gives agents a useful baseline before adding newer brew tools.
+Installs the Debian/Ubuntu base tools for builds, search, data, docs/media, Python, and transfer. `hyperfine` and `shfmt` are installed later through Linuxbrew because some Ubuntu/WSL apt repos do not provide them.
 
 ```
 sudo apt-get update
 sudo apt-get install -y \
   build-essential ca-certificates curl wget gnupg lsb-release software-properties-common apt-transport-https \
   git git-lfs rsync restic unzip p7zip-full tar gzip xz-utils zstd lz4 tree less \
-  ripgrep fd-find fzf bat jq sqlite3 libsqlite3-dev miller csvkit visidata hyperfine \
+  ripgrep fd-find fzf bat jq sqlite3 libsqlite3-dev miller csvkit visidata \
   poppler-utils imagemagick ghostscript tesseract-ocr ffmpeg libimage-exiftool-perl pandoc \
-  cmake ninja-build pkg-config shellcheck shfmt rclone \
+  cmake ninja-build pkg-config shellcheck rclone \
   python3 python3-pip python3-venv python3-dev pipx
 
 # Optional SVN client for legacy repos.
@@ -734,7 +734,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### Step 2 of 8 - [Essential] L1 - Linuxbrew for newer agent tools
 
-Adds Linuxbrew and newer CLI tools that apt may not provide well or may ship too old. This keeps agent tooling consistent across Linux machines.
+Adds Linuxbrew and newer CLI tools that apt may not provide well or may ship too old. This keeps agent tooling consistent across Linux machines and avoids apt package gaps for `hyperfine` and `shfmt`.
 
 ```
 if ! command -v brew >/dev/null 2>&1; then
@@ -746,13 +746,13 @@ if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
 fi
 brew update
 brew install \
-  gh yq sd ast-grep duckdb glow tokei git-delta just watchexec jc \
+  gh yq sd ast-grep duckdb glow hyperfine shfmt tokei git-delta just watchexec jc \
   uv node pnpm xsv go rustup-init
 
 rustup-init -y || true
 grep -q '.cargo/bin' ~/.profile 2>/dev/null || echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> ~/.profile
 export PATH="$HOME/.cargo/bin:$PATH"
-# (apt already provided rg/fd/fzf/jq/sqlite/miller/csvkit/visidata/hyperfine/rsync/pandoc/etc.)
+# (apt already provided rg/fd/fzf/jq/sqlite/miller/csvkit/visidata/rsync/pandoc/etc.)
 ```
 
 ### Step 3 of 8 - [Essential] L2 - Python tools via uv, Graphify, agent venv
