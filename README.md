@@ -2,6 +2,8 @@
 
 A paste-safe, cross-platform guide that equips AI coding agents with fast local CLI tools, so they run commands instead of burning tokens on slow manual work.
 
+**Available for Windows 10/11, macOS, and Debian/Ubuntu Linux, including WSL. See the platform sections below and run only the parts your machine needs.**
+
 ## Purpose
 
 If you run AI coding or research agents, you have probably watched one waste time and tokens doing work the machine could do instantly: scrolling a huge file instead of searching it, writing a throwaway script to parse a CSV, hunting for a build tool, or re-fetching a dependency it already had. Each of those detours costs money, slows the task, and adds another chance for the run to fail.
