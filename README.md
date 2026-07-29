@@ -4,19 +4,44 @@ A paste-safe, cross-platform guide that equips AI coding agents with fast local 
 
 **Available for Windows 10/11, macOS, and Debian/Ubuntu Linux, including WSL. See the platform sections below and run only the parts your machine needs.**
 
+---
+
+## Start here
+
+1. Find your machine in the table below and open that section.
+2. Run **Part 1** only. That is the base every machine needs.
+3. Come back for Part 2, 3, or 4 later, and only when that machine does that kind of work.
+
+| Your machine | Open this | Steps | Before you paste anything |
+| --- | --- | --- | --- |
+| Windows 10 or 11 | **[Windows setup](#windows-1011-setup)** | 17 | Open Windows Terminal as Administrator |
+| macOS | **[macOS setup](#macos-setup)** | 11 | Nothing special |
+| Debian, Ubuntu, or WSL | **[Debian / Ubuntu setup](#debian--ubuntu-and-wsl-setup)** | 8 | Run `sudo -v` on its own first |
+
+---
+
 ## Contents
+
+**Read once**
 
 - [Purpose](#purpose)
 - [What it is not](#what-it-is-not)
-- [Quick start](#quick-start)
 - [The four parts (same idea on every OS)](#the-four-parts-same-idea-on-every-os)
 - [Why these tools (read once, then skip)](#why-these-tools-read-once-then-skip)
+
+**Set up a machine**
+
 - [Windows 10/11 setup](#windows-1011-setup)
 - [macOS setup](#macos-setup)
 - [Debian / Ubuntu (and WSL) setup](#debian--ubuntu-and-wsl-setup)
+
+**Reference**
+
 - [Shared (all platforms)](#shared-all-platforms)
 - [Official package references](#official-package-references)
 - [License](#license)
+
+---
 
 ## Purpose
 
@@ -35,19 +60,13 @@ You stay in control: the setup is split into parts so you install only what a ma
 
 This is a reviewed reference you run section by section, not a script to execute blindly. Read each block before pasting, and skip parts a machine does not need.
 
-## Quick start
-
-Pick your OS, then run the parts you need from top to bottom within that section.
-
-- [Windows 10/11 setup](#windows-1011-setup)
-- [macOS setup](#macos-setup)
-- [Debian / Ubuntu (and WSL) setup](#debian--ubuntu-and-wsl-setup)
+---
 
 ## The four parts (same idea on every OS)
 
 Run Part 1 on every machine. Add the later parts only when that machine actually does that kind of work.
 
-- Part 1: package manager, fast CLI tools every agent uses (`rg`, `fd`, `jq`, `duckdb`, `bat`, etc.), Git, Python/Node/uv, and SVN only where a project needs it.
+- Part 1: package manager, fast CLI tools every agent uses (`rg`, `fd`, `jq`, `duckdb`, `bat`, etc.), Git and Subversion, and Python/Node/uv.
 - Part 2: .NET 10 SDK and build tools. Windows also gets Visual Studio Build Tools and .NET Framework packs.
 - Part 3: Playwright, Lighthouse, HTML/CSS/MD linters, a browser, and optional read-only security scanners.
 - Part 4: optional extras, maintenance, GUI apps, database clients, and Windows-only Hyper-V, WSL, and Windows Sandbox.
@@ -76,12 +95,14 @@ Run Part 1 on every machine. Add the later parts only when that machine actually
 
 Do this on every Windows machine.
 
+**How these blocks are written to paste cleanly.** Every line in the PowerShell blocks below is a complete command on its own. No line leaves a bracket, brace, or quote open, so the console never drops into the `>>` continuation prompt, which is where pasted text gets mangled or executed half-finished. If a block still misbehaves, save it as `setup.ps1` and run `.\setup.ps1` instead of pasting.
+
 This Windows setup has 17 numbered steps (Step 1 of 17 to Step 17 of 17), shown on every heading below. The table maps them to capabilities. Run the essential steps first; add the rest only when the machine needs that capability.
 
 | Blocks | Need | What it installs or checks |
 | --- | --- | --- |
 | W0 | Essential | Confirms admin shell, WinGet, and script policy. |
-| W1 | Essential | Installs shell, terminal, editor, Git, optional SVN clients, Python, uv, Node, Rust, Go, CMake, and Ninja. |
+| W1 | Essential | Installs shell, terminal, editor, Git, SVN clients, Python, uv, Node, Rust, Go, CMake, and Ninja. |
 | W2 | Essential | Installs Scoop and fast CLI tools for search, data, docs, media, and transfer. |
 | W3 | Essential | Installs uv tools, Graphify, parsing libraries, and Excel support. |
 | W4 | Usually needed | Configures rclone for cloud transfer. Skip if the machine never uploads outputs. |
@@ -91,7 +112,33 @@ This Windows setup has 17 numbered steps (Step 1 of 17 to Step 17 of 17), shown 
 | W12-W13b | Optional | Installs WSL, Hyper-V, Windows Sandbox, GUI/database tools, and optional JDK. |
 | W14 | Maintenance | Updates installed tools later. |
 
+**Jump to a step**
+
+| Step | Block | What it does | Need | Run as |
+| --- | --- | --- | --- | --- |
+| [Step 1](#step-1-of-17---essential-admin-w0---confirm-elevation-winget-execution-policy) | W0 | Confirm elevation, WinGet, execution policy | Essential | Admin |
+| [Step 2](#step-2-of-17---essential-admin-w1---core-machine-wide-packages-shell-editor-git-runtimes) | W1 | Core machine-wide packages (shell, editor, Git, runtimes) | Essential | Admin |
+| [Step 3](#step-3-of-17---essential-user-w2---scoop-then-fast-cli-tools) | W2 | Scoop, then fast CLI tools | Essential | User |
+| [Step 4](#step-4-of-17---essential-user-w3---python-tools-via-uv-graphify-parsing-libraries) | W3 | Python tools via uv, Graphify, parsing libraries | Essential | User |
+| [Step 5](#step-5-of-17---recommended-user-w4---configure-rclone-direct-cloud-upload-no-mcp-needed) | W4 | Configure rclone | Recommended | User |
+| [Step 6](#step-6-of-17---essential-user-w5---verify-the-essentials-open-a-brand-new-terminal-first) | W5 | Verify the essentials | Essential | User |
+| [Step 7](#step-7-of-17---required-for-net-admin-w6---net-10-sdk--desktop-runtime) | W6 | .NET 10 SDK + Desktop Runtime | Required for .NET | Admin |
+| [Step 8](#step-8-of-17---required-for-windows-netnative-builds-admin-w7---visual-studio-build-tools) | W7 | Visual Studio Build Tools | Required for .NET / native builds | Admin |
+| [Step 9](#step-9-of-17---required-for-legacy-net-framework-admin-w8---net-framework-developer-pack--locate-msbuild) | W8 | .NET Framework developer pack + locate MSBuild | Required for legacy .NET | Admin |
+| [Step 10](#step-10-of-17---required-for-net-user-w9---net-global-tools--persist-path) | W9 | .NET global tools + persist PATH | Required for .NET | User |
+| [Step 11](#step-11-of-17---required-for-webqa-user-w10---node--pnpm-website-qa-tools) | W10 | Node / pnpm website QA tools | Required for web/QA | User |
+| [Step 12](#step-12-of-17---required-for-webqasecurity-admin-w11a---browser--trivy) | W11a | Browser + Trivy | Required for web/QA/security | Admin |
+| [Step 13](#step-13-of-17---optional-security-checks-user-w11b---nuclei-via-go--nmap) | W11b | Nuclei (via Go) + Nmap | Optional security checks | User |
+| [Step 14](#step-14-of-17---optional-windows-features-admin-w12---wsl-hyper-v-and-windows-sandbox) | W12 | WSL, Hyper-V, and Windows Sandbox | Optional Windows features | Admin |
+| [Step 15](#step-15-of-17---optional-guidatabase-tools-admin-w13---extra-gui-database-and-remote-tools) | W13 | Extra GUI, database, and remote tools | Optional | Admin |
+| [Step 16](#step-16-of-17---optional-java-admin-w13b---jdk-21) | W13b | JDK 21 | Optional Java | Admin |
+| [Step 17](#step-17-of-17---maintenance-w14---update-everything-later) | W14 | Update everything later | Maintenance | Either |
+
+---
+
 ### Part 1 - core tools and runtimes
+
+---
 
 #### Step 1 of 17 - [Essential] Admin W0 - confirm elevation, WinGet, execution policy
 
@@ -113,52 +160,54 @@ winget source update
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
 ```
 
+---
+
 #### Step 2 of 17 - [Essential] Admin W1 - core machine-wide packages (shell, editor, Git, runtimes)
 
 Installs the base Windows tools most agents expect, including PowerShell, Terminal, VS Code, Git, Python, uv, Node, Rust, Go, CMake, and Ninja. Optional SVN client lines are included for legacy repos that need them.
 
 ```powershell
 # Installs machine-wide (--scope machine) where the manifest allows, and retries per-user otherwise.
-function Install-WinGetExact {
-  param([Parameter(Mandatory=$true)][string]$Id, [string]$Version)
-  Write-Host "==> $Id" -ForegroundColor Cyan
-  $a = @('install','-e','--id',$Id,'--scope','machine','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-  if ($Version) { $a += @('--version',$Version) }
-  winget @a
-  if ($LASTEXITCODE -ne 0) {
-    Write-Host "   retry per-user: $Id" -ForegroundColor Yellow
-    $a = @('install','-e','--id',$Id,'--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-    if ($Version) { $a += @('--version',$Version) }
-    winget @a
-  }
-}
+# Shell, terminal, editor, source control, archiver, Unix-style commands, notes reader.
+$WinGet = 'Microsoft.PowerShell','Microsoft.WindowsTerminal','Microsoft.VisualStudioCode','GitHub.cli','7zip.7zip','Microsoft.Coreutils','Obsidian.Obsidian'
+# Language runtimes + native build base (no .NET here - that is Part 2).
+$WinGet += 'Python.Python.3.14','Python.Launcher','astral-sh.uv','OpenJS.NodeJS.LTS','Rustlang.Rustup','GoLang.Go','Kitware.CMake','Ninja-build.Ninja'
+# Subversion clients: the command-line client plus the Explorer shell extension.
+$WinGet += 'Slik.Subversion','TortoiseSVN.TortoiseSVN'
+foreach ($id in $WinGet) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 
-$WinGet = @(
-  # Shell, terminal, editor, source control.
-  'Microsoft.PowerShell',
-  'Microsoft.WindowsTerminal',
-  'Microsoft.VisualStudioCode',
-  'Git.Git',
-  'GitHub.cli',
-  '7zip.7zip',
-  'Microsoft.Coreutils',           # Microsoft CoreUtils: native Unix-style commands on Windows
-  # Optional SVN clients for legacy repos. Uncomment both lines if needed.
-  # 'TortoiseSVN.TortoiseSVN',
-  # 'Slik.Subversion',
-  # Markdown / notes reader.
-  'Obsidian.Obsidian',
-  # Language runtimes + native build base (no .NET here - that is Part 2).
-  'Python.Python.3.14',
-  'Python.Launcher',
-  'astral-sh.uv',
-  'OpenJS.NodeJS.LTS',
-  'Rustlang.Rustup',
-  'GoLang.Go',
-  'Kitware.CMake',
-  'Ninja-build.Ninja'
-)
-$WinGet | ForEach-Object { Install-WinGetExact $_ }
+# Git is installed on its own line so it does NOT add the Explorer right-click menu.
+# /COMPONENTS is an explicit list, so leaving out 'ext' drops "Open Git Bash here" and "Open Git GUI here".
+winget install -e --id Git.Git --scope machine --accept-package-agreements --accept-source-agreements --override "/VERYSILENT /NORESTART /NOCANCEL /SP- /COMPONENTS=gitlfs,assoc,assoc_sh,scalar,windowsterminal"
 ```
+
+---
+
+**Git installs without the right-click menu.** The Git for Windows installer normally adds "Open Git Bash here" and "Open Git GUI here" to the Explorer context menu. The separate Git line above leaves those out by naming the components to keep and omitting `ext`. If Git is already on the machine with those entries, remove it and install again so the new component list applies:
+
+```powershell
+winget uninstall -e --id Git.Git
+winget install -e --id Git.Git --scope machine --accept-package-agreements --accept-source-agreements --override "/VERYSILENT /NORESTART /NOCANCEL /SP- /COMPONENTS=gitlfs,assoc,assoc_sh,scalar,windowsterminal"
+```
+
+TortoiseSVN still adds its own Explorer menu. That is the whole point of a shell-extension SVN client, so it is left alone.
+
+**Node and npm come from one package.** `OpenJS.NodeJS.LTS` installs or upgrades Node.js LTS, and npm ships inside it. Do not install a separate `node` or `npm` package, and avoid `OpenJS.NodeJS`, which tracks the non-LTS Current release. To upgrade Node later, run the same line again:
+
+```powershell
+winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
+```
+
+Close and reopen PowerShell, then check what you actually got. Read the real output rather than trusting a version written in a guide, because both Node and npm move on their own schedule:
+
+```powershell
+node --version
+npm --version
+where.exe node
+where.exe npm
+```
+
+---
 
 #### Step 3 of 17 - [Essential] User W2 - Scoop, then fast CLI tools
 
@@ -171,25 +220,23 @@ scoop update
 scoop bucket add extras 2>$null
 scoop update
 
-$Scoop = @(
-  # search / find / replace / structural search
-  'ripgrep','fd','sd','ast-grep',
-  # json / yaml / csv / sql / data
-  'jq','yq','duckdb','qsv','miller','sqlite','bat','fzf','glow',
-  # speed / counting / diff / task runner / watch
-  'hyperfine','tokei','cloc','delta','just','watchexec',
-  # GNU userland + transfer (curl.exe already ships with Windows)
-  'wget','grep','sed','gawk','make','tree','less','rclone',
-  # docs / images / media extraction
-  'poppler','ffmpeg','exiftool','imagemagick','ghostscript','tesseract','pandoc'
-)
-$Scoop | ForEach-Object { Write-Host "==> scoop install $_" -ForegroundColor Cyan; scoop install $_ }
+# search / find / replace / structural search, then json / yaml / csv / sql / data
+$Scoop = 'ripgrep','fd','sd','ast-grep','jq','yq','duckdb','qsv','miller','sqlite','bat','fzf','glow'
+# speed / counting / diff / task runner / watch
+$Scoop += 'hyperfine','tokei','cloc','delta','just','watchexec'
+# GNU userland + transfer (curl.exe already ships with Windows)
+$Scoop += 'wget','grep','sed','gawk','make','tree','less','rclone'
+# docs / images / media extraction
+$Scoop += 'poppler','ffmpeg','exiftool','imagemagick','ghostscript','tesseract','pandoc'
+foreach ($p in $Scoop) { Write-Host "==> scoop install $p" -ForegroundColor Cyan; scoop install $p }
 
 # Ensure the Rust toolchain is usable after the WinGet rustup install.
 if (Get-Command rustup -ErrorAction SilentlyContinue) { rustup default stable }
 
 # Note: a fully working rsync on Windows is easiest inside WSL (Part 4). Scoop 'rsync' exists but is limited.
 ```
+
+---
 
 #### Step 4 of 17 - [Essential] User W3 - Python tools via uv, Graphify, parsing libraries
 
@@ -216,8 +263,9 @@ uv tool install sqlfluff
 uv tool install codespell
 
 # Common Python libraries for agent-side parsing / reporting.
-py -3.14 -m pip install --user --upgrade pip
-py -3.14 -m pip install --user --upgrade pandas openpyxl requests beautifulsoup4 lxml html5lib rich pytest pytest-cov python-dotenv markdownify
+# 'py -3' uses the newest Python 3 the launcher knows about, so this works whatever version you installed.
+py -3 -m pip install --user --upgrade pip
+py -3 -m pip install --user --upgrade pandas openpyxl requests beautifulsoup4 lxml html5lib rich pytest pytest-cov python-dotenv markdownify
 
 # Excel without launching Excel. Useful for action plans, inventories, and reports.
 Set-PSRepository -Name PSGallery -InstallationPolicy Trusted -ErrorAction SilentlyContinue
@@ -225,6 +273,8 @@ Install-Module ImportExcel -Scope CurrentUser -Force -AllowClobber
 
 # PowerShell gotcha: run 'graphify .'  (NOT '/graphify .'  - a leading / is read as a path).
 ```
+
+---
 
 #### Step 5 of 17 - [Recommended] User W4 - configure rclone (direct cloud upload, no MCP needed)
 
@@ -240,48 +290,58 @@ rclone listremotes       # confirm it exists
 # rclone sync "D:\project\out" gdrive:project/out --dry-run
 ```
 
+---
+
 #### Step 6 of 17 - [Essential] User W5 - verify the essentials (open a brand-new terminal first)
 
 Confirms the tools are reachable from a fresh terminal. This catches PATH problems before an agent depends on the setup.
 
 ```powershell
-$tools = 'pwsh','wt','code','git','gh','rg','fd','sd','sg','jq','yq','duckdb','qsv','mlr','csvstat','bat','fzf','glow','just','jc','watchexec','python','py','uv','graphify','go','rustup','rustc','cargo','node','npm','npx','cmake','ninja','rclone','curl.exe','wget','sqlite3'
+$tools = 'pwsh','wt','code','git','svn','gh','rg','fd','sd','sg','jq','yq','duckdb','qsv','mlr','csvstat','bat','fzf','glow','just','jc','watchexec','python','py','uv','graphify','go','rustup','rustc','cargo','node','npm','npx','cmake','ninja','rclone','curl.exe','wget','sqlite3'
 foreach ($t in $tools) { $c = Get-Command $t -ErrorAction SilentlyContinue; if ($c) { "OK   $t -> $($c.Source)" } else { "MISS $t" } }
 node --version; uv --version
 graphify --help | Select-Object -First 3
 if (Get-Module -ListAvailable -Name ImportExcel) { 'OK   ImportExcel module' } else { 'MISS ImportExcel module' }
 ```
 
+---
+
 ### Part 2 - .NET development
 
 Skip this part entirely on machines that never build .NET.
+
+---
 
 #### Step 7 of 17 - [Required for .NET] Admin W6 - .NET 10 SDK + Desktop Runtime
 
 Installs modern .NET runtime support for building and running .NET projects. Skip it if this machine will not work on .NET repositories.
 
 ```powershell
-# Self-contained WinGet helper. Safe to paste even if W1 was not run in this window.
-if (-not (Get-Command Install-WinGetExact -ErrorAction SilentlyContinue)) {
-  function Install-WinGetExact {
-    param([Parameter(Mandatory=$true)][string]$Id, [string]$Version)
-    Write-Host "==> $Id" -ForegroundColor Cyan
-    $a = @('install','-e','--id',$Id,'--scope','machine','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-    if ($Version) { $a += @('--version',$Version) }
-    winget @a
-    if ($LASTEXITCODE -ne 0) {
-      Write-Host "   retry per-user: $Id" -ForegroundColor Yellow
-      $a = @('install','-e','--id',$Id,'--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-      if ($Version) { $a += @('--version',$Version) }
-      winget @a
-    }
-  }
-}
-Install-WinGetExact 'Microsoft.DotNet.SDK.10'
-Install-WinGetExact 'Microsoft.DotNet.DesktopRuntime.10'   # run WPF / WinForms apps
+# The Desktop Runtime is what lets you RUN WPF / WinForms apps.
+$Net = 'Microsoft.DotNet.SDK.10','Microsoft.DotNet.DesktopRuntime.10'
 # If you also build .NET 8 targets:
-# Install-WinGetExact 'Microsoft.DotNet.SDK.8'
+# $Net += 'Microsoft.DotNet.SDK.8'
+foreach ($id in $Net) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 ```
+
+---
+
+**NuGet, and packages a build says are missing.** The .NET SDK already contains NuGet, so `dotnet restore`, `dotnet build`, and `dotnet nuget` work with no extra install. There is no separate ".NET 10 developer pack" either. On modern .NET the SDK *is* the developer kit, unlike .NET Framework, which needs the targeting packs in Step 9.
+
+Names such as `System.Security.Cryptography.Pkcs` or `NETStandard.Library` are NuGet packages, not machine installs. A build cannot find them because the project has not restored them, so fix that with a restore rather than a winget install:
+
+```powershell
+dotnet nuget list source     # confirm nuget.org is listed and enabled
+dotnet restore               # run inside the project or solution folder
+```
+
+Install the standalone NuGet command-line tool only when a legacy `packages.config` project or an old script calls `nuget.exe` directly:
+
+```powershell
+winget install -e --id Microsoft.NuGet --accept-package-agreements --accept-source-agreements
+```
+
+---
 
 #### Step 8 of 17 - [Required for Windows .NET/native builds] Admin W7 - Visual Studio Build Tools
 
@@ -292,6 +352,8 @@ Adds MSBuild, C++ tools, Windows SDKs, and .NET targeting packs needed by many W
 # Component IDs use the documented Microsoft.Net.Component.* names. Single logical line so paste never breaks.
 winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-agreements --accept-source-agreements --override "--quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.MSBuildTools --add Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools --add Microsoft.VisualStudio.Workload.NetWebBuildTools --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.NuGet.BuildTools --add Microsoft.VisualStudio.Component.Roslyn.Compiler --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --add Microsoft.Net.Component.4.8.SDK --add Microsoft.Net.Component.4.8.TargetingPack --add Microsoft.Net.Component.4.8.1.SDK --add Microsoft.Net.Component.4.8.1.TargetingPack --add Microsoft.Net.Component.4.7.2.TargetingPack --add Microsoft.Net.Component.4.6.2.TargetingPack"
 ```
+
+---
 
 #### Step 9 of 17 - [Required for legacy .NET Framework] Admin W8 - .NET Framework developer pack + locate MSBuild
 
@@ -323,6 +385,8 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1 }
 ```
 
+---
+
 #### Step 10 of 17 - [Required for .NET] User W9 - .NET global tools + persist PATH
 
 Installs common .NET CLI helpers and persists the tool path. This lets agents inspect, format, update, and report on .NET projects.
@@ -341,9 +405,13 @@ $env:PATH = "$env:PATH;$tools"
 dotnet --list-sdks
 ```
 
+---
+
 ### Part 3 - web / front-end QA + safe scanners
 
 Skip on machines that never touch websites.
+
+---
 
 #### Step 11 of 17 - [Required for web/QA] User W10 - Node / pnpm website QA tools
 
@@ -357,30 +425,19 @@ npm install -g pnpm typescript ts-node eslint prettier htmlhint stylelint markdo
 npx playwright install
 ```
 
+---
+
 #### Step 12 of 17 - [Required for web/QA/security] Admin W11a - browser + Trivy
 
 Adds Chrome for browser checks and Trivy for local dependency/container scanning. Use scanners only on systems you own or are authorized to test.
 
 ```powershell
-# Self-contained WinGet helper. Safe to paste even if W1 was not run in this window.
-if (-not (Get-Command Install-WinGetExact -ErrorAction SilentlyContinue)) {
-  function Install-WinGetExact {
-    param([Parameter(Mandatory=$true)][string]$Id, [string]$Version)
-    Write-Host "==> $Id" -ForegroundColor Cyan
-    $a = @('install','-e','--id',$Id,'--scope','machine','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-    if ($Version) { $a += @('--version',$Version) }
-    winget @a
-    if ($LASTEXITCODE -ne 0) {
-      Write-Host "   retry per-user: $Id" -ForegroundColor Yellow
-      $a = @('install','-e','--id',$Id,'--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-      if ($Version) { $a += @('--version',$Version) }
-      winget @a
-    }
-  }
-}
-Install-WinGetExact 'Google.Chrome'            # for Lighthouse / manual page checks
-Install-WinGetExact 'AquaSecurity.Trivy'      # dependency / image / config scanner
+# Chrome drives Lighthouse and manual page checks. Trivy scans dependencies, images, and configs.
+$Web = 'Google.Chrome','AquaSecurity.Trivy'
+foreach ($id in $Web) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 ```
+
+---
 
 #### Step 13 of 17 - [Optional security checks] User W11b - Nuclei (via Go) + Nmap
 
@@ -399,9 +456,13 @@ scoop install nmap
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+---
+
 ### Part 4 - optional extras and maintenance
 
 Pick individually. Includes the Windows-only VM / container features.
+
+---
 
 #### Step 14 of 17 - [Optional Windows features] Admin W12 - WSL, Hyper-V, and Windows Sandbox
 
@@ -418,50 +479,31 @@ wsl --install -d Ubuntu
 wsl --update
 
 # Hyper-V + Windows Sandbox: skip automatically on Windows Home.
-if ($caption -match 'Pro|Enterprise|Education') {
-  Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart
-  Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All -NoRestart
-} else {
-  Write-Host "Skipping Hyper-V and Windows Sandbox: this Windows edition is not Pro/Enterprise/Education." -ForegroundColor Yellow
-}
+if ($caption -match 'Pro|Enterprise|Education') { Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All -NoRestart; Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All -NoRestart } else { Write-Host "Skipping Hyper-V and Windows Sandbox: this Windows edition is not Pro/Enterprise/Education." -ForegroundColor Yellow }
 
 # Reboot once to finish enabling all selected features:
 # Restart-Computer
 # After Ubuntu first-run, open it and paste the Debian/Ubuntu section of this page inside WSL.
 ```
 
+---
+
 #### Step 15 of 17 - [Optional GUI/database tools] Admin W13 - extra GUI, database, and remote tools
 
 Installs heavier desktop helpers for database, remote access, signing, and manual inspection work. Skip it on lean agent machines.
 
 ```powershell
-# Self-contained WinGet helper. Safe to paste even if W1 was not run in this window.
-if (-not (Get-Command Install-WinGetExact -ErrorAction SilentlyContinue)) {
-  function Install-WinGetExact {
-    param([Parameter(Mandatory=$true)][string]$Id, [string]$Version)
-    Write-Host "==> $Id" -ForegroundColor Cyan
-    $a = @('install','-e','--id',$Id,'--scope','machine','--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-    if ($Version) { $a += @('--version',$Version) }
-    winget @a
-    if ($LASTEXITCODE -ne 0) {
-      Write-Host "   retry per-user: $Id" -ForegroundColor Yellow
-      $a = @('install','-e','--id',$Id,'--accept-package-agreements','--accept-source-agreements','--disable-interactivity')
-      if ($Version) { $a += @('--version',$Version) }
-      winget @a
-    }
-  }
-}
-Install-WinGetExact 'DBeaver.DBeaver.Community'            # PG, Firebird, SQLite, MSSQL in one client
-Install-WinGetExact 'DBBrowserForSQLite.DBBrowserForSQLite'
-Install-WinGetExact 'WinMerge.WinMerge'
-Install-WinGetExact 'Microsoft.PowerToys'
-Install-WinGetExact 'GnuPG.Gpg4win'                       # signing / SVN auth
-Install-WinGetExact 'WinSCP.WinSCP'                       # SFTP/SCP GUI + scriptable
-Install-WinGetExact 'PuTTY.PuTTY'                         # plink / pscp
-Install-WinGetExact 'Tailscale.Tailscale'                 # reach homelab/NAS over mesh VPN
+# DBeaver covers PG, Firebird, SQLite, and MSSQL in one client.
+$Gui = 'DBeaver.DBeaver.Community','DBBrowserForSQLite.DBBrowserForSQLite','WinMerge.WinMerge','Microsoft.PowerToys'
+# Gpg4win signs and handles SVN auth. WinSCP is a scriptable SFTP/SCP GUI. PuTTY brings plink and pscp.
+# Tailscale reaches a homelab or NAS over a mesh VPN.
+$Gui += 'GnuPG.Gpg4win','WinSCP.WinSCP','PuTTY.PuTTY','Tailscale.Tailscale'
+foreach ($id in $Gui) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 # Azure Data Studio was retired on 2026-02-28. Use DBeaver above, or VS Code with the 'mssql' extension.
 # Extra agent helpers via Scoop (User lane): scoop install rga gron dasel
 ```
+
+---
 
 #### Step 16 of 17 - [Optional Java] Admin W13b - JDK 21
 
@@ -473,6 +515,8 @@ Installs Java only when a project needs it. Keeping it optional avoids adding a 
 winget install -e --id Microsoft.OpenJDK.21 --accept-package-agreements --accept-source-agreements --disable-interactivity
 java --version
 ```
+
+---
 
 #### Step 17 of 17 - [Maintenance] W14 - update everything later
 
@@ -492,11 +536,7 @@ if (Get-Command nuclei -ErrorAction SilentlyContinue) { nuclei -update-templates
 if (Get-Command trivy -ErrorAction SilentlyContinue) { trivy --download-db-only }
 if (Get-Command npm -ErrorAction SilentlyContinue) { npm update -g }
 if (Get-Command rustup -ErrorAction SilentlyContinue) { rustup update }
-if (Get-Command dotnet -ErrorAction SilentlyContinue) {
-  foreach ($tool in 'dotnet-ef','dotnet-outdated-tool','dotnet-reportgenerator-globaltool','dotnet-script') {
-    dotnet tool update --global $tool 2>$null
-  }
-}
+if (Get-Command dotnet -ErrorAction SilentlyContinue) { foreach ($t in 'dotnet-ef','dotnet-outdated-tool','dotnet-reportgenerator-globaltool','dotnet-script') { dotnet tool update --global $t 2>$null } }
 ```
 
 ---
@@ -508,7 +548,7 @@ This macOS setup has 11 numbered steps (Step 1 of 11 to Step 11 of 11), shown on
 | Block | Need | What it installs or checks |
 | --- | --- | --- |
 | M0 | Essential | Installs Apple command-line tools and Homebrew. |
-| M1 | Essential | Installs core CLI tools, Git, SVN client support for repos that need it, Python, uv, Node, editor, and notes app. |
+| M1 | Essential | Installs core CLI tools, Git, Subversion, Python, uv, Node, editor, and notes app. |
 | M2 | Essential | Installs uv tools, Graphify, and the agent Python environment. |
 | M3 | Usually needed | Configures rclone for cloud transfer. Skip if the machine never uploads outputs. |
 | M4 | Essential | Verifies the installed essentials in a fresh terminal. |
@@ -519,7 +559,27 @@ This macOS setup has 11 numbered steps (Step 1 of 11 to Step 11 of 11), shown on
 | M9 | Optional | Installs zsh completions and highlighting. |
 | M10 | Maintenance | Updates installed tools later. |
 
+**Jump to a step**
+
+| Step | Block | What it does | Need |
+| --- | --- | --- | --- |
+| [Step 1](#step-1-of-11---essential-m0---xcode-command-line-tools-then-homebrew) | M0 | Xcode Command Line Tools, then Homebrew | Essential |
+| [Step 2](#step-2-of-11---essential-m1---core-cli-and-development-baseline) | M1 | Core CLI and development baseline | Essential |
+| [Step 3](#step-3-of-11---essential-m2---python-tools-via-uv-graphify-agent-venv) | M2 | Python tools via uv, Graphify, agent venv | Essential |
+| [Step 4](#step-4-of-11---recommended-m3---configure-rclone) | M3 | Configure rclone | Recommended |
+| [Step 5](#step-5-of-11---essential-m4---verify-the-essentials-new-terminal-first) | M4 | Verify the essentials | Essential |
+| [Step 6](#step-6-of-11---required-for-net-m5---net-sdk--global-tools) | M5 | .NET SDK + global tools | Required for .NET |
+| [Step 7](#step-7-of-11---required-for-webqasecurity-m6---browser-scanners-node-qa-tools) | M6 | Browser, scanners, Node QA tools | Required for web/QA/security |
+| [Step 8](#step-8-of-11---optional-runtimes-m7---jdk-go-rust-powershell) | M7 | JDK, Go, Rust, PowerShell | Optional runtimes |
+| [Step 9](#step-9-of-11---optional-mediadocs-m8---docs-image-ocr-and-media-tools) | M8 | Docs, image, OCR, and media tools | Optional media/docs |
+| [Step 10](#step-10-of-11---optional-shell-comfort-m9---zsh-completions-and-highlighting) | M9 | Zsh completions and highlighting | Optional shell comfort |
+| [Step 11](#step-11-of-11---maintenance-m10---update-everything-later) | M10 | Update everything later | Maintenance |
+
+---
+
 ### Part 1 - core tools and runtimes
+
+---
 
 #### Step 1 of 11 - [Essential] M0 - Xcode Command Line Tools, then Homebrew
 
@@ -541,6 +601,8 @@ grep -q 'brew shellenv' ~/.zprofile 2>/dev/null || echo 'eval "$('"$BREW"' shell
 brew update
 ```
 
+---
+
 #### Step 2 of 11 - [Essential] M1 - core CLI and development baseline
 
 Installs the core macOS tools agents need for search, data, docs, builds, Git, Python, uv, Node, transfer, and editor use.
@@ -548,7 +610,7 @@ Installs the core macOS tools agents need for search, data, docs, builds, Git, P
 ```bash
 # Backslash line-continuation is valid and paste-safe in zsh/bash.
 brew install \
-  git git-lfs gh gnupg \
+  git git-lfs gh gnupg subversion \
   ripgrep fd sd ast-grep jq yq qsv duckdb csvkit visidata miller sqlite \
   bat fzf glow hyperfine tokei cloc git-delta just watchexec jc \
   coreutils findutils gnu-sed grep gawk make wget curl rsync restic tree less \
@@ -558,10 +620,9 @@ brew install \
 
 # Editor + notes (essentials). Browsers/security live in Part 3.
 brew install --cask visual-studio-code obsidian
-
-# Optional SVN client for legacy repos.
-# brew install subversion
 ```
+
+---
 
 #### Step 3 of 11 - [Essential] M2 - Python tools via uv, Graphify, agent venv
 
@@ -590,6 +651,8 @@ export PATH="$HOME/.local/bin:$PATH"
 # Use 'agent-python' when you need those parsing/reporting libraries.
 ```
 
+---
+
 #### Step 4 of 11 - [Recommended] M3 - configure rclone
 
 Sets up cloud transfer for outputs and artifacts. Skip it on machines that never need direct cloud upload or sync.
@@ -600,21 +663,27 @@ rclone listremotes
 # rclone copy "$HOME/project/out" gdrive:project/out -P
 ```
 
+---
+
 #### Step 5 of 11 - [Essential] M4 - verify the essentials (new terminal first)
 
 Confirms the installed tools are reachable from a fresh shell. This catches PATH issues before an agent starts work.
 
 ```bash
-for t in brew code git gh rg fd sd sg jq yq duckdb qsv mlr csvstat bat fzf glow just jc watchexec python3 agent-python uv graphify node npm npx pnpm cmake ninja rclone rsync curl wget sqlite3; do
+for t in brew code git svn gh rg fd sd sg jq yq duckdb qsv mlr csvstat bat fzf glow just jc watchexec python3 agent-python uv graphify node npm npx pnpm cmake ninja rclone rsync curl wget sqlite3; do
   if command -v "$t" >/dev/null 2>&1; then echo "OK   $t -> $(command -v "$t")"; else echo "MISS $t"; fi
 done
 node --version; uv --version
 graphify --help | head -3
 ```
 
+---
+
 ### Part 2 - .NET development
 
 Modern cross-platform .NET only.
+
+---
 
 #### Step 6 of 11 - [Required for .NET] M5 - .NET SDK + global tools
 
@@ -634,9 +703,13 @@ export PATH="$HOME/.dotnet/tools:$HOME/.local/bin:$PATH"
 dotnet --list-sdks
 ```
 
+---
+
 ### Part 3 - web / front-end QA + safe scanners
 
 Skip on machines that never touch websites.
+
+---
 
 #### Step 7 of 11 - [Required for web/QA/security] M6 - browser, scanners, Node QA tools
 
@@ -653,13 +726,19 @@ npx playwright install
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+---
+
 ### Part 4 - optional extras and maintenance
 
 Pick individually.
 
+---
+
 #### Step 8 of 11 - [Optional runtimes] M7 - JDK, Go, Rust, PowerShell
 
 Adds extra runtimes only when projects require them. Keeping them optional keeps the base macOS setup lean.
+
+This is the one macOS block that uses `sudo`. Run `sudo -v` on its own first and type your password, otherwise the password prompt swallows the rest of the pasted text.
 
 ```bash
 # Install only when a project needs these runtimes.
@@ -676,6 +755,8 @@ grep -q '.cargo/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/.cargo/
 export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
+---
+
 #### Step 9 of 11 - [Optional media/docs] M8 - docs, image, OCR, and media tools
 
 Adds heavier conversion and OCR tools for document, image, and media-heavy work. Skip it on machines with limited disk space.
@@ -684,6 +765,8 @@ Adds heavier conversion and OCR tools for document, image, and media-heavy work.
 brew install imagemagick ghostscript tesseract ffmpeg pandoc
 ```
 
+---
+
 #### Step 10 of 11 - [Optional shell comfort] M9 - zsh completions and highlighting
 
 Adds shell completion and highlighting helpers. It improves interactive use but agents do not require it.
@@ -691,6 +774,8 @@ Adds shell completion and highlighting helpers. It improves interactive use but 
 ```bash
 brew install zsh-autosuggestions zsh-syntax-highlighting zsh-completions
 ```
+
+---
 
 #### Step 11 of 11 - [Maintenance] M10 - update everything later
 
@@ -717,6 +802,14 @@ fi
 
 This Debian/Ubuntu setup has 8 numbered steps (Step 1 of 8 to Step 8 of 8), shown on every heading below. Run the essential steps first; add the rest only when the machine needs that capability.
 
+**Run this before you paste anything.** Most blocks below start with `sudo`. If you paste a whole block while sudo is still asking for your password, sudo reads the rest of your pasted text as the password. The block then fails in ways that look random, and you end up editing and pasting one line at a time. Run this single line on its own, type your password, and then paste the blocks normally:
+
+```bash
+sudo -v
+```
+
+Sudo remembers you for about 15 minutes. If a later block asks for a password again, run `sudo -v` on its own once more before pasting that block.
+
 | Block | Need | What it installs or checks |
 | --- | --- | --- |
 | L0 | Essential | Installs apt packages for build basics, search, data, docs/media, Python, and transfer tools. |
@@ -728,7 +821,24 @@ This Debian/Ubuntu setup has 8 numbered steps (Step 1 of 8 to Step 8 of 8), show
 | L6 | Optional | Installs JDK only when a project needs Java. |
 | L7 | Maintenance | Updates installed tools later. |
 
+**Jump to a step**
+
+| Step | Block | What it does | Need |
+| --- | --- | --- | --- |
+| [Step 1](#step-1-of-8---essential-l0---apt-base-tools) | L0 | Apt base tools | Essential |
+| [Step 2](#step-2-of-8---essential-l1---linuxbrew-for-newer-agent-tools) | L1 | Linuxbrew for newer agent tools | Essential |
+| [Step 3](#step-3-of-8---essential-l2---python-tools-via-uv-graphify-agent-venv) | L2 | Python tools via uv, Graphify, agent venv | Essential |
+| [Step 4](#step-4-of-8---essential-l3---configure-rclone-and-verify-essentials) | L3 | Configure rclone and verify essentials | Essential |
+| [Step 5](#step-5-of-8---required-for-net-l4---microsoft-repo-net-sdk-powershell-and-global-tools) | L4 | Microsoft repo, .NET SDK, PowerShell, global tools | Required for .NET |
+| [Step 6](#step-6-of-8---required-for-webqasecurity-l5---browser-scanners-node-qa-tools) | L5 | Browser, scanners, Node QA tools | Required for web/QA/security |
+| [Step 7](#step-7-of-8---optional-java-l6---jdk) | L6 | JDK | Optional Java |
+| [Step 8](#step-8-of-8---maintenance-l7---update-everything-later) | L7 | Update everything later | Maintenance |
+
+---
+
 ### Part 1 - core tools and runtimes
+
+---
 
 #### Step 1 of 8 - [Essential] L0 - apt base tools
 
@@ -738,14 +848,11 @@ Installs the Debian/Ubuntu base tools for builds, search, data, docs/media, Pyth
 sudo apt-get update
 sudo apt-get install -y \
   build-essential ca-certificates curl wget gnupg lsb-release software-properties-common apt-transport-https \
-  git git-lfs rsync restic unzip p7zip-full tar gzip xz-utils zstd lz4 tree less \
+  git git-lfs subversion rsync restic unzip p7zip-full tar gzip xz-utils zstd lz4 tree less \
   ripgrep fd-find fzf bat jq sqlite3 libsqlite3-dev miller csvkit visidata \
   poppler-utils imagemagick ghostscript tesseract-ocr ffmpeg libimage-exiftool-perl pandoc \
   cmake ninja-build pkg-config shellcheck rclone \
   python3 python3-pip python3-venv python3-dev pipx
-
-# Optional SVN client for legacy repos.
-# sudo apt-get install -y subversion
 
 # Debian names two binaries differently; agents expect fd and bat.
 mkdir -p "$HOME/.local/bin"
@@ -754,6 +861,8 @@ ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat" 2>/dev/null || true
 grep -q '.local/bin' ~/.profile 2>/dev/null || echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.profile
 export PATH="$HOME/.local/bin:$PATH"
 ```
+
+---
 
 #### Step 2 of 8 - [Essential] L1 - Linuxbrew for newer agent tools
 
@@ -778,6 +887,8 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # (apt already provided rg/fd/fzf/jq/sqlite/miller/csvkit/visidata/rsync/pandoc/etc.)
 ```
 
+---
+
 #### Step 3 of 8 - [Essential] L2 - Python tools via uv, Graphify, agent venv
 
 Installs isolated Python tools and an agent Python environment for parsing, reporting, testing, and repo mapping.
@@ -801,6 +912,8 @@ ln -sf "$HOME/.venvs/agent-tools/bin/python" "$HOME/.local/bin/agent-python"
 # Use 'agent-python' when you need those parsing/reporting libraries.
 ```
 
+---
+
 #### Step 4 of 8 - [Essential] L3 - configure rclone and verify essentials
 
 Sets up transfer and confirms the installed tools are reachable. The verification step catches PATH or package issues early.
@@ -809,15 +922,19 @@ Sets up transfer and confirms the installed tools are reachable. The verificatio
 rclone config            # create a remote, e.g. 'gdrive'  (headless: pick "n" and follow rclone authorize)
 rclone listremotes
 
-for t in brew git gh rg fd sd sg jq yq duckdb qsv mlr bat fzf glow just jc watchexec python3 agent-python uv graphify go rustup rustc cargo node npm npx pnpm cmake ninja rclone rsync curl wget sqlite3; do
+for t in brew git svn gh rg fd sd sg jq yq duckdb qsv mlr bat fzf glow just jc watchexec python3 agent-python uv graphify go rustup rustc cargo node npm npx pnpm cmake ninja rclone rsync curl wget sqlite3; do
   if command -v "$t" >/dev/null 2>&1; then echo "OK   $t -> $(command -v "$t")"; else echo "MISS $t"; fi
 done
 graphify --help | head -3
 ```
 
+---
+
 ### Part 2 - .NET development
 
 Modern cross-platform .NET only.
+
+---
 
 #### Step 5 of 8 - [Required for .NET] L4 - Microsoft repo, .NET SDK, PowerShell, and global tools
 
@@ -843,9 +960,13 @@ dotnet --list-sdks
 pwsh --version
 ```
 
+---
+
 ### Part 3 - web / front-end QA + safe scanners
 
 Skip on machines that never touch websites.
+
+---
 
 #### Step 6 of 8 - [Required for web/QA/security] L5 - browser, scanners, Node QA tools
 
@@ -870,9 +991,13 @@ npx playwright install --with-deps
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+---
+
 ### Part 4 - optional extras and maintenance
 
 Pick individually.
+
+---
 
 #### Step 7 of 8 - [Optional Java] L6 - JDK
 
@@ -883,6 +1008,8 @@ Installs Java only when a project needs it. Keeping it optional avoids adding a 
 sudo apt-get install -y openjdk-21-jdk || sudo apt-get install -y openjdk-17-jdk
 java -version
 ```
+
+---
 
 #### Step 8 of 8 - [Maintenance] L7 - update everything later
 
@@ -944,6 +1071,29 @@ rclone lsf gdrive:project/out                        # list what is there
 
 Use copy when you only add files; use sync (after a --dry-run) when the remote should exactly match local. The gdrive: remote name is identical on every OS.
 
+### Agent MCP servers
+
+Two Model Context Protocol servers that give an agent structured access to task tracking and to Subversion. Both install globally through npm, so the same two lines work on Windows, macOS, and Linux once Node LTS from Part 1 is present.
+
+```bash
+npm install -g vikunja-fastmcp
+npm install -g svn-agent-mcp
+```
+
+- `vikunja-fastmcp` provides the `vikunja-mcp` command. It gives an agent typed access to Vikunja projects, tasks, labels, comments, and relations, so tracked work stays in the tracker instead of in chat scrollback.
+- `svn-agent-mcp` provides the `svn-agent-mcp` command. It wraps Subversion in agent-safe operations such as status, diff, log, blame, and guarded writes, so an agent inspects and commits through a checked interface rather than raw `svn` commands.
+
+Confirm both resolved on `PATH`:
+
+```bash
+vikunja-mcp --version
+svn-agent-mcp --version
+```
+
+Then register each server with your assistant using that assistant's own MCP configuration.
+
+---
+
 ### Prompt: update AGENTS.md with available tools
 
 Use this prompt inside any repository after installing only the parts that the machine needs. It tells the agent to inspect what is actually installed, then update `AGENTS.md` without claiming unavailable tools exist.
@@ -956,7 +1106,7 @@ Rules:
 - Preserve stricter local project rules and do not remove project-specific instructions.
 - Detect the OS and check tool availability with real commands before writing claims.
 - Add only tools that are installed and reachable on PATH, or clearly mark a tool group as optional/not installed.
-- Treat Git as the default version-control tool. Mention SVN only if `svn` is installed or this repository uses SVN.
+- Cover both Git and Subversion, because Part 1 installs both. Say which one this repository actually uses.
 - Keep the edit project-neutral, ASCII-only, and compact.
 - After editing, show the diff and summarize what changed.
 - Do not commit unless I ask.
@@ -974,7 +1124,7 @@ Capability checks to run first:
 - Web/QA: `node --version`; `npm --version`; `npx playwright --version`; `lighthouse --version`
 - .NET: `dotnet --list-sdks`; on Windows locate MSBuild with `vswhere` if needed
 - Transfer: `rclone version`; `rsync --version` on macOS/Linux or inside WSL
-- Version control: `git --version`; `svn --version --quiet` only if this repo needs SVN
+- Version control: `git --version`; `svn --version --quiet`
 - Security tools: `nuclei -version`; `trivy --version`; `nmap --version` only for authorized targets
 
 Write the AGENTS.md section from observed tools, using wording like:
@@ -1033,6 +1183,11 @@ Do not commit unless I ask.
 | TortoiseSVN | [tortoisesvn.net](https://tortoisesvn.net/) (Windows SVN shell extension) |
 | Trivy | [trivy.dev/docs/latest/getting-started/installation](https://trivy.dev/docs/latest/getting-started/installation/) |
 | Rustup | [rustup.rs](https://rustup.rs/) (cross-platform Rust toolchain installer) |
+| Node.js releases | [nodejs.org/en/download](https://nodejs.org/en/download) (WinGet `OpenJS.NodeJS.LTS`; npm ships inside Node) |
+| Git for Windows silent install | [gitforwindows.org/silent-or-unattended-installation](https://gitforwindows.org/silent-or-unattended-installation) (`/COMPONENTS`; omit `ext` to skip the Explorer menu) |
+| NuGet CLI | [learn.microsoft.com/nuget/reference/nuget-exe-cli-reference](https://learn.microsoft.com/nuget/reference/nuget-exe-cli-reference) (WinGet `Microsoft.NuGet`; the .NET SDK already includes NuGet) |
+| Vikunja FastMCP | [npmjs.com/package/vikunja-fastmcp](https://www.npmjs.com/package/vikunja-fastmcp) (command `vikunja-mcp`) |
+| SVN Agent MCP | [npmjs.com/package/svn-agent-mcp](https://www.npmjs.com/package/svn-agent-mcp) (command `svn-agent-mcp`) |
 
 ---
 
