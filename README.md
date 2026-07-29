@@ -136,13 +136,19 @@ This Windows setup has 17 numbered steps (Step 1 of 17 to Step 17 of 17), shown 
 
 ---
 
+<br>
+
 ### Part 1 - core tools and runtimes
 
 ---
 
+<br>
+
 #### Step 1 of 17 - [Essential] Admin W0 - confirm elevation, WinGet, execution policy
 
 Checks that you are in the right shell before installing anything. This avoids partial installs caused by missing admin rights or blocked scripts.
+
+<br>
 
 ```powershell
 # Open Windows Terminal as Administrator, then paste this whole block.
@@ -160,11 +166,17 @@ winget source update
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 2 of 17 - [Essential] Admin W1 - core machine-wide packages (shell, editor, Git, runtimes)
 
-Installs the base Windows tools most agents expect, including PowerShell, Terminal, VS Code, Git, Python, uv, Node, Rust, Go, CMake, and Ninja. Optional SVN client lines are included for legacy repos that need them.
+Installs the base Windows tools most agents expect, including PowerShell, Terminal, VS Code, Git, the Subversion clients, Python, uv, Node, Rust, Go, CMake, and Ninja. Git is installed on its own line so it does not add the Explorer right-click menu.
+
+<br>
 
 ```powershell
 # Installs machine-wide (--scope machine) where the manifest allows, and retries per-user otherwise.
@@ -181,24 +193,36 @@ foreach ($id in $WinGet) { Write-Host "==> $id" -ForegroundColor Cyan; winget in
 winget install -e --id Git.Git --scope machine --accept-package-agreements --accept-source-agreements --override "/VERYSILENT /NORESTART /NOCANCEL /SP- /COMPONENTS=gitlfs,assoc,assoc_sh,scalar,windowsterminal"
 ```
 
----
+<br>
 
 **Git installs without the right-click menu.** The Git for Windows installer normally adds "Open Git Bash here" and "Open Git GUI here" to the Explorer context menu. The separate Git line above leaves those out by naming the components to keep and omitting `ext`. If Git is already on the machine with those entries, remove it and install again so the new component list applies:
+
+<br>
 
 ```powershell
 winget uninstall -e --id Git.Git
 winget install -e --id Git.Git --scope machine --accept-package-agreements --accept-source-agreements --override "/VERYSILENT /NORESTART /NOCANCEL /SP- /COMPONENTS=gitlfs,assoc,assoc_sh,scalar,windowsterminal"
 ```
 
+<br>
+
 TortoiseSVN still adds its own Explorer menu. That is the whole point of a shell-extension SVN client, so it is left alone.
 
+<br>
+
 **Node and npm come from one package.** `OpenJS.NodeJS.LTS` installs or upgrades Node.js LTS, and npm ships inside it. Do not install a separate `node` or `npm` package, and avoid `OpenJS.NodeJS`, which tracks the non-LTS Current release. To upgrade Node later, run the same line again:
+
+<br>
 
 ```powershell
 winget install -e --id OpenJS.NodeJS.LTS --accept-package-agreements --accept-source-agreements
 ```
 
+<br>
+
 Close and reopen PowerShell, then check what you actually got. Read the real output rather than trusting a version written in a guide, because both Node and npm move on their own schedule:
+
+<br>
 
 ```powershell
 node --version
@@ -207,11 +231,17 @@ where.exe node
 where.exe npm
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 3 of 17 - [Essential] User W2 - Scoop, then fast CLI tools
 
 Adds the fast command-line tools agents use for search, data handling, docs, media, and transfer. Run this in a normal user shell because Scoop should not run elevated.
+
+<br>
 
 ```powershell
 # Run in a NORMAL window. Scoop installs per-user and refuses to run elevated.
@@ -236,11 +266,17 @@ if (Get-Command rustup -ErrorAction SilentlyContinue) { rustup default stable }
 # Note: a fully working rsync on Windows is easiest inside WSL (Part 4). Scoop 'rsync' exists but is limited.
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 4 of 17 - [Essential] User W3 - Python tools via uv, Graphify, parsing libraries
 
 Installs isolated Python CLI tools and parsing libraries so agents can inspect repos, spreadsheets, HTML, JSON, and reports without recreating one-off scripts.
+
+<br>
 
 ```powershell
 # uv-managed CLI tools are isolated. Put uv's tool bin dir on PATH before calling installed tools.
@@ -274,11 +310,17 @@ Install-Module ImportExcel -Scope CurrentUser -Force -AllowClobber
 # PowerShell gotcha: run 'graphify .'  (NOT '/graphify .'  - a leading / is read as a path).
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 5 of 17 - [Recommended] User W4 - configure rclone (direct cloud upload, no MCP needed)
 
 Sets up cloud transfer for moving outputs without browser clicks or custom API scripts. Skip it on machines that never upload generated files.
+
+<br>
 
 ```powershell
 # Why: rclone gives agents a one-command path to cloud storage (Google Drive, S3, OneDrive,
@@ -290,11 +332,17 @@ rclone listremotes       # confirm it exists
 # rclone sync "D:\project\out" gdrive:project/out --dry-run
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 6 of 17 - [Essential] User W5 - verify the essentials (open a brand-new terminal first)
 
 Confirms the tools are reachable from a fresh terminal. This catches PATH problems before an agent depends on the setup.
+
+<br>
 
 ```powershell
 $tools = 'pwsh','wt','code','git','svn','gh','rg','fd','sd','sg','jq','yq','duckdb','qsv','mlr','csvstat','bat','fzf','glow','just','jc','watchexec','python','py','uv','graphify','go','rustup','rustc','cargo','node','npm','npx','cmake','ninja','rclone','curl.exe','wget','sqlite3'
@@ -304,7 +352,11 @@ graphify --help | Select-Object -First 3
 if (Get-Module -ListAvailable -Name ImportExcel) { 'OK   ImportExcel module' } else { 'MISS ImportExcel module' }
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 2 - .NET development
 
@@ -312,9 +364,13 @@ Skip this part entirely on machines that never build .NET.
 
 ---
 
+<br>
+
 #### Step 7 of 17 - [Required for .NET] Admin W6 - .NET 10 SDK + Desktop Runtime
 
 Installs modern .NET runtime support for building and running .NET projects. Skip it if this machine will not work on .NET repositories.
+
+<br>
 
 ```powershell
 # The Desktop Runtime is what lets you RUN WPF / WinForms apps.
@@ -324,28 +380,40 @@ $Net = 'Microsoft.DotNet.SDK.10','Microsoft.DotNet.DesktopRuntime.10'
 foreach ($id in $Net) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 ```
 
----
+<br>
 
 **NuGet, and packages a build says are missing.** The .NET SDK already contains NuGet, so `dotnet restore`, `dotnet build`, and `dotnet nuget` work with no extra install. There is no separate ".NET 10 developer pack" either. On modern .NET the SDK *is* the developer kit, unlike .NET Framework, which needs the targeting packs in Step 9.
 
 Names such as `System.Security.Cryptography.Pkcs` or `NETStandard.Library` are NuGet packages, not machine installs. A build cannot find them because the project has not restored them, so fix that with a restore rather than a winget install:
+
+<br>
 
 ```powershell
 dotnet nuget list source     # confirm nuget.org is listed and enabled
 dotnet restore               # run inside the project or solution folder
 ```
 
+<br>
+
 Install the standalone NuGet command-line tool only when a legacy `packages.config` project or an old script calls `nuget.exe` directly:
+
+<br>
 
 ```powershell
 winget install -e --id Microsoft.NuGet --accept-package-agreements --accept-source-agreements
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 8 of 17 - [Required for Windows .NET/native builds] Admin W7 - Visual Studio Build Tools
 
 Adds MSBuild, C++ tools, Windows SDKs, and .NET targeting packs needed by many Windows and legacy .NET builds. Skip it outside Windows build machines.
+
+<br>
 
 ```powershell
 # MSBuild + C++ + .NET + web build workloads, plus .NET Framework targeting packs.
@@ -353,11 +421,17 @@ Adds MSBuild, C++ tools, Windows SDKs, and .NET targeting packs needed by many W
 winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-agreements --accept-source-agreements --override "--quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.MSBuildTools --add Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools --add Microsoft.VisualStudio.Workload.NetWebBuildTools --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.NuGet.BuildTools --add Microsoft.VisualStudio.Component.Roslyn.Compiler --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --add Microsoft.Net.Component.4.8.SDK --add Microsoft.Net.Component.4.8.TargetingPack --add Microsoft.Net.Component.4.8.1.SDK --add Microsoft.Net.Component.4.8.1.TargetingPack --add Microsoft.Net.Component.4.7.2.TargetingPack --add Microsoft.Net.Component.4.6.2.TargetingPack"
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 9 of 17 - [Required for legacy .NET Framework] Admin W8 - .NET Framework developer pack + locate MSBuild
 
 Adds legacy .NET Framework targeting support and shows where MSBuild lives. Use it for older net4x projects; skip it for modern-only .NET work.
+
+<br>
 
 ```powershell
 # FACTS to save guesswork:
@@ -385,11 +459,17 @@ $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.e
 if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1 }
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 10 of 17 - [Required for .NET] User W9 - .NET global tools + persist PATH
 
 Installs common .NET CLI helpers and persists the tool path. This lets agents inspect, format, update, and report on .NET projects.
+
+<br>
 
 ```powershell
 # 'dotnet format' ships inside the SDK since .NET 6; no separate global tool is needed.
@@ -405,7 +485,11 @@ $env:PATH = "$env:PATH;$tools"
 dotnet --list-sdks
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 3 - web / front-end QA + safe scanners
 
@@ -413,9 +497,13 @@ Skip on machines that never touch websites.
 
 ---
 
+<br>
+
 #### Step 11 of 17 - [Required for web/QA] User W10 - Node / pnpm website QA tools
 
 Installs front-end linters, local servers, Lighthouse, and Playwright packages. Skip it on machines that will not inspect websites or JavaScript projects.
+
+<br>
 
 ```powershell
 # The npm line is kept single (PowerShell has no backslash line-continuation).
@@ -425,11 +513,17 @@ npm install -g pnpm typescript ts-node eslint prettier htmlhint stylelint markdo
 npx playwright install
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 12 of 17 - [Required for web/QA/security] Admin W11a - browser + Trivy
 
 Adds Chrome for browser checks and Trivy for local dependency/container scanning. Use scanners only on systems you own or are authorized to test.
+
+<br>
 
 ```powershell
 # Chrome drives Lighthouse and manual page checks. Trivy scans dependencies, images, and configs.
@@ -437,11 +531,17 @@ $Web = 'Google.Chrome','AquaSecurity.Trivy'
 foreach ($id in $Web) { Write-Host "==> $id" -ForegroundColor Cyan; winget install -e --id $id --scope machine --accept-package-agreements --accept-source-agreements --disable-interactivity; if ($LASTEXITCODE -ne 0) { Write-Host "   retry per-user: $id" -ForegroundColor Yellow; winget install -e --id $id --accept-package-agreements --accept-source-agreements --disable-interactivity } }
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 13 of 17 - [Optional security checks] User W11b - Nuclei (via Go) + Nmap
 
 Adds lightweight security inspection tools for approved targets. Skip this on machines that do not do security or website checks.
+
+<br>
 
 ```powershell
 # Nuclei builds cleanly from Go on Windows; that is more reliable than its winget packaging.
@@ -456,7 +556,11 @@ scoop install nmap
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 4 - optional extras and maintenance
 
@@ -464,9 +568,13 @@ Pick individually. Includes the Windows-only VM / container features.
 
 ---
 
+<br>
+
 #### Step 14 of 17 - [Optional Windows features] Admin W12 - WSL, Hyper-V, and Windows Sandbox
 
 Enables Windows isolation and Linux compatibility features where the Windows edition supports them. Skip it if you do not need WSL, VMs, or Sandbox.
+
+<br>
 
 ```powershell
 # WSL works on Windows Home/Pro/Enterprise. Hyper-V and Windows Sandbox require Pro/Enterprise/Education
@@ -486,11 +594,17 @@ if ($caption -match 'Pro|Enterprise|Education') { Enable-WindowsOptionalFeature 
 # After Ubuntu first-run, open it and paste the Debian/Ubuntu section of this page inside WSL.
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 15 of 17 - [Optional GUI/database tools] Admin W13 - extra GUI, database, and remote tools
 
 Installs heavier desktop helpers for database, remote access, signing, and manual inspection work. Skip it on lean agent machines.
+
+<br>
 
 ```powershell
 # DBeaver covers PG, Firebird, SQLite, and MSSQL in one client.
@@ -503,11 +617,17 @@ foreach ($id in $Gui) { Write-Host "==> $id" -ForegroundColor Cyan; winget insta
 # Extra agent helpers via Scoop (User lane): scoop install rga gron dasel
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 16 of 17 - [Optional Java] Admin W13b - JDK 21
 
 Installs Java only when a project needs it. Keeping it optional avoids adding a runtime most repositories do not use.
+
+<br>
 
 ```powershell
 # Install only when a project needs Java. JDK 21 is the safe cross-platform LTS baseline;
@@ -516,11 +636,17 @@ winget install -e --id Microsoft.OpenJDK.21 --accept-package-agreements --accept
 java --version
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 17 of 17 - [Maintenance] W14 - update everything later
 
 Updates package managers, CLI tools, scanners, runtimes, and .NET global tools. Run it later to keep an existing setup current.
+
+<br>
 
 ```powershell
 # Admin lane
@@ -538,6 +664,8 @@ if (Get-Command npm -ErrorAction SilentlyContinue) { npm update -g }
 if (Get-Command rustup -ErrorAction SilentlyContinue) { rustup update }
 if (Get-Command dotnet -ErrorAction SilentlyContinue) { foreach ($t in 'dotnet-ef','dotnet-outdated-tool','dotnet-reportgenerator-globaltool','dotnet-script') { dotnet tool update --global $t 2>$null } }
 ```
+
+<br>
 
 ---
 
@@ -577,13 +705,19 @@ This macOS setup has 11 numbered steps (Step 1 of 11 to Step 11 of 11), shown on
 
 ---
 
+<br>
+
 ### Part 1 - core tools and runtimes
 
 ---
 
+<br>
+
 #### Step 1 of 11 - [Essential] M0 - Xcode Command Line Tools, then Homebrew
 
 Installs Apple's command-line tools and Homebrew, the base package manager for the rest of the macOS setup.
+
+<br>
 
 ```bash
 # 1) Apple command-line tools (compilers, git, make).
@@ -601,11 +735,17 @@ grep -q 'brew shellenv' ~/.zprofile 2>/dev/null || echo 'eval "$('"$BREW"' shell
 brew update
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 2 of 11 - [Essential] M1 - core CLI and development baseline
 
 Installs the core macOS tools agents need for search, data, docs, builds, Git, Python, uv, Node, transfer, and editor use.
+
+<br>
 
 ```bash
 # Backslash line-continuation is valid and paste-safe in zsh/bash.
@@ -622,11 +762,17 @@ brew install \
 brew install --cask visual-studio-code obsidian
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 3 of 11 - [Essential] M2 - Python tools via uv, Graphify, agent venv
 
 Installs isolated Python tools and an agent Python environment for parsing, reporting, testing, and repo mapping.
+
+<br>
 
 ```bash
 uv tool update-shell 2>/dev/null || true
@@ -651,11 +797,17 @@ export PATH="$HOME/.local/bin:$PATH"
 # Use 'agent-python' when you need those parsing/reporting libraries.
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 4 of 11 - [Recommended] M3 - configure rclone
 
 Sets up cloud transfer for outputs and artifacts. Skip it on machines that never need direct cloud upload or sync.
+
+<br>
 
 ```bash
 rclone config            # create a remote, e.g. 'gdrive'
@@ -663,11 +815,17 @@ rclone listremotes
 # rclone copy "$HOME/project/out" gdrive:project/out -P
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 5 of 11 - [Essential] M4 - verify the essentials (new terminal first)
 
 Confirms the installed tools are reachable from a fresh shell. This catches PATH issues before an agent starts work.
+
+<br>
 
 ```bash
 for t in brew code git svn gh rg fd sd sg jq yq duckdb qsv mlr csvstat bat fzf glow just jc watchexec python3 agent-python uv graphify node npm npx pnpm cmake ninja rclone rsync curl wget sqlite3; do
@@ -677,7 +835,11 @@ node --version; uv --version
 graphify --help | head -3
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 2 - .NET development
 
@@ -685,9 +847,13 @@ Modern cross-platform .NET only.
 
 ---
 
+<br>
+
 #### Step 6 of 11 - [Required for .NET] M5 - .NET SDK + global tools
 
 Installs modern cross-platform .NET and common .NET helper tools. Skip it if this Mac will not work on .NET projects.
+
+<br>
 
 ```bash
 brew install --cask dotnet-sdk
@@ -703,7 +869,11 @@ export PATH="$HOME/.dotnet/tools:$HOME/.local/bin:$PATH"
 dotnet --list-sdks
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 3 - web / front-end QA + safe scanners
 
@@ -711,9 +881,13 @@ Skip on machines that never touch websites.
 
 ---
 
+<br>
+
 #### Step 7 of 11 - [Required for web/QA/security] M6 - browser, scanners, Node QA tools
 
 Installs browser tooling, safe scanners, Playwright, Lighthouse, and web linters. Skip it outside web, QA, or approved security work.
+
+<br>
 
 ```bash
 brew install --cask google-chrome
@@ -726,7 +900,11 @@ npx playwright install
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 4 - optional extras and maintenance
 
@@ -734,11 +912,15 @@ Pick individually.
 
 ---
 
+<br>
+
 #### Step 8 of 11 - [Optional runtimes] M7 - JDK, Go, Rust, PowerShell
 
 Adds extra runtimes only when projects require them. Keeping them optional keeps the base macOS setup lean.
 
 This is the one macOS block that uses `sudo`. Run `sudo -v` on its own first and type your password, otherwise the password prompt swallows the rest of the pasted text.
+
+<br>
 
 ```bash
 # Install only when a project needs these runtimes.
@@ -755,31 +937,49 @@ grep -q '.cargo/bin' ~/.zprofile 2>/dev/null || echo 'export PATH="$HOME/.cargo/
 export PATH="$HOME/.cargo/bin:$PATH"
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 9 of 11 - [Optional media/docs] M8 - docs, image, OCR, and media tools
 
 Adds heavier conversion and OCR tools for document, image, and media-heavy work. Skip it on machines with limited disk space.
 
+<br>
+
 ```bash
 brew install imagemagick ghostscript tesseract ffmpeg pandoc
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 10 of 11 - [Optional shell comfort] M9 - zsh completions and highlighting
 
 Adds shell completion and highlighting helpers. It improves interactive use but agents do not require it.
 
+<br>
+
 ```bash
 brew install zsh-autosuggestions zsh-syntax-highlighting zsh-completions
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 11 of 11 - [Maintenance] M10 - update everything later
 
 Updates Homebrew packages, casks, CLI tools, scanners, runtimes, and .NET tools. Run it later to keep a Mac current.
+
+<br>
 
 ```bash
 brew update; brew upgrade; brew upgrade --cask --greedy
@@ -796,6 +996,8 @@ if command -v dotnet >/dev/null 2>&1; then
 fi
 ```
 
+<br>
+
 ---
 
 ## Debian / Ubuntu (and WSL) setup
@@ -804,9 +1006,13 @@ This Debian/Ubuntu setup has 8 numbered steps (Step 1 of 8 to Step 8 of 8), show
 
 **Run this before you paste anything.** Most blocks below start with `sudo`. If you paste a whole block while sudo is still asking for your password, sudo reads the rest of your pasted text as the password. The block then fails in ways that look random, and you end up editing and pasting one line at a time. Run this single line on its own, type your password, and then paste the blocks normally:
 
+<br>
+
 ```bash
 sudo -v
 ```
+
+<br>
 
 Sudo remembers you for about 15 minutes. If a later block asks for a password again, run `sudo -v` on its own once more before pasting that block.
 
@@ -836,13 +1042,19 @@ Sudo remembers you for about 15 minutes. If a later block asks for a password ag
 
 ---
 
+<br>
+
 ### Part 1 - core tools and runtimes
 
 ---
 
+<br>
+
 #### Step 1 of 8 - [Essential] L0 - apt base tools
 
 Installs the Debian/Ubuntu base tools for builds, search, data, docs/media, Python, and transfer. `hyperfine` and `shfmt` are installed later through Linuxbrew because some Ubuntu/WSL apt repos do not provide them.
+
+<br>
 
 ```bash
 sudo apt-get update
@@ -862,11 +1074,17 @@ grep -q '.local/bin' ~/.profile 2>/dev/null || echo 'export PATH="$HOME/.local/b
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 2 of 8 - [Essential] L1 - Linuxbrew for newer agent tools
 
 Adds Linuxbrew and newer CLI tools that apt may not provide well or may ship too old. This keeps agent tooling consistent across Linux machines and avoids apt package gaps for `hyperfine` and `shfmt`.
+
+<br>
 
 ```bash
 if ! command -v brew >/dev/null 2>&1; then
@@ -887,11 +1105,17 @@ export PATH="$HOME/.cargo/bin:$PATH"
 # (apt already provided rg/fd/fzf/jq/sqlite/miller/csvkit/visidata/rsync/pandoc/etc.)
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 3 of 8 - [Essential] L2 - Python tools via uv, Graphify, agent venv
 
 Installs isolated Python tools and an agent Python environment for parsing, reporting, testing, and repo mapping.
+
+<br>
 
 ```bash
 uv tool update-shell 2>/dev/null || true
@@ -912,11 +1136,17 @@ ln -sf "$HOME/.venvs/agent-tools/bin/python" "$HOME/.local/bin/agent-python"
 # Use 'agent-python' when you need those parsing/reporting libraries.
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 4 of 8 - [Essential] L3 - configure rclone and verify essentials
 
 Sets up transfer and confirms the installed tools are reachable. The verification step catches PATH or package issues early.
+
+<br>
 
 ```bash
 rclone config            # create a remote, e.g. 'gdrive'  (headless: pick "n" and follow rclone authorize)
@@ -928,7 +1158,11 @@ done
 graphify --help | head -3
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 2 - .NET development
 
@@ -936,9 +1170,13 @@ Modern cross-platform .NET only.
 
 ---
 
+<br>
+
 #### Step 5 of 8 - [Required for .NET] L4 - Microsoft repo, .NET SDK, PowerShell, and global tools
 
 Adds Microsoft's package repo, modern .NET, PowerShell, and .NET helper tools. Skip it if this Linux machine will not work on .NET projects.
+
+<br>
 
 ```bash
 . /etc/os-release
@@ -960,7 +1198,11 @@ dotnet --list-sdks
 pwsh --version
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 3 - web / front-end QA + safe scanners
 
@@ -968,9 +1210,13 @@ Skip on machines that never touch websites.
 
 ---
 
+<br>
+
 #### Step 6 of 8 - [Required for web/QA/security] L5 - browser, scanners, Node QA tools
 
 Installs browser tooling, safe scanners, Playwright, Lighthouse, and web linters. Skip it outside web, QA, or approved security work.
+
+<br>
 
 ```bash
 # Chrome for Lighthouse/manual checks on x86_64; on ARM, Playwright's bundled Chromium is enough.
@@ -991,7 +1237,11 @@ npx playwright install --with-deps
 # Only scan systems you own or are explicitly authorized to test.
 ```
 
+<br>
+
 ---
+
+<br>
 
 ### Part 4 - optional extras and maintenance
 
@@ -999,9 +1249,13 @@ Pick individually.
 
 ---
 
+<br>
+
 #### Step 7 of 8 - [Optional Java] L6 - JDK
 
 Installs Java only when a project needs it. Keeping it optional avoids adding a runtime most repositories do not use.
+
+<br>
 
 ```bash
 # Install only when a project needs Java. Prefer JDK 21, fall back to JDK 17 on older releases.
@@ -1009,11 +1263,17 @@ sudo apt-get install -y openjdk-21-jdk || sudo apt-get install -y openjdk-17-jdk
 java -version
 ```
 
+<br>
+
 ---
+
+<br>
 
 #### Step 8 of 8 - [Maintenance] L7 - update everything later
 
 Updates apt packages, brew tools, CLI tools, scanners, runtimes, and .NET tools. Run it later to keep a Linux setup current.
+
+<br>
 
 ```bash
 sudo apt-get update && sudo apt-get upgrade -y
@@ -1031,6 +1291,8 @@ if command -v dotnet >/dev/null 2>&1; then
 fi
 ```
 
+<br>
+
 ---
 
 ## Shared (all platforms)
@@ -1040,6 +1302,8 @@ fi
 Why. rclone is the simplest way for an agent to read and write cloud storage. Instead of standing up an MCP server, an OAuth app, or a vendor SDK, one command moves files directly: rclone copy local remote:path uploads, rclone sync mirrors a folder, and there is no need to zip a large directory or click through a browser each time. It speaks Google Drive, S3, OneDrive, Dropbox, SFTP, and more behind one uniform interface, which keeps agent prompts short and deterministic.
 
 #### One-time setup: rclone config (Google Drive example)
+
+<br>
 
 ```bash
 rclone config
@@ -1059,7 +1323,11 @@ rclone config
 #  q                      -> quit
 ```
 
+<br>
+
 #### Daily use
+
+<br>
 
 ```bash
 rclone listremotes                                   # confirm 'gdrive:' exists
@@ -1069,26 +1337,36 @@ rclone sync "PATH/TO/out" gdrive:project/out         # mirror for real (removes 
 rclone lsf gdrive:project/out                        # list what is there
 ```
 
+<br>
+
 Use copy when you only add files; use sync (after a --dry-run) when the remote should exactly match local. The gdrive: remote name is identical on every OS.
 
 ### Agent MCP servers
 
 Two Model Context Protocol servers that give an agent structured access to task tracking and to Subversion. Both install globally through npm, so the same two lines work on Windows, macOS, and Linux once Node LTS from Part 1 is present.
 
+<br>
+
 ```bash
 npm install -g vikunja-fastmcp
 npm install -g svn-agent-mcp
 ```
+
+<br>
 
 - `vikunja-fastmcp` provides the `vikunja-mcp` command. It gives an agent typed access to Vikunja projects, tasks, labels, comments, and relations, so tracked work stays in the tracker instead of in chat scrollback.
 - `svn-agent-mcp` provides the `svn-agent-mcp` command. It wraps Subversion in agent-safe operations such as status, diff, log, blame, and guarded writes, so an agent inspects and commits through a checked interface rather than raw `svn` commands.
 
 Confirm both resolved on `PATH`:
 
+<br>
+
 ```bash
 vikunja-mcp --version
 svn-agent-mcp --version
 ```
+
+<br>
 
 Then register each server with your assistant using that assistant's own MCP configuration.
 
@@ -1097,6 +1375,8 @@ Then register each server with your assistant using that assistant's own MCP con
 ### Prompt: update AGENTS.md with available tools
 
 Use this prompt inside any repository after installing only the parts that the machine needs. It tells the agent to inspect what is actually installed, then update `AGENTS.md` without claiming unavailable tools exist.
+
+<br>
 
 ```text
 Update this repository's AGENTS.md with the local toolchain that is actually installed on this machine.
@@ -1141,9 +1421,13 @@ Do not assume Ollama or any local model runtime is installed; this toolchain is 
 If a tool is missing, report it and fall back to the nearest installed tool; do not silently do slow manual work.
 ```
 
+<br>
+
 ### Prompt: update this machine later
 
 Use this prompt when you want an agent to update the installed tools and refresh `AGENTS.md` if the installed set changed.
+
+<br>
 
 ```text
 Update the installed toolchain on this machine, then refresh this repository's AGENTS.md with only the tools that are actually installed if anything changed.
@@ -1158,6 +1442,8 @@ Update the installed toolchain on this machine, then refresh this repository's A
 5. If tools were added or removed, edit AGENTS.md to match the observed machine. Preserve stricter local rules.
 Do not commit unless I ask.
 ```
+
+<br>
 
 ---
 
