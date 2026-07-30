@@ -480,7 +480,14 @@ dotnet --list-sdks
 
 # MSBuild is usually off PATH. Teach agents this lookup instead of guessing locations:
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1 }
+$MSBuild = if (Test-Path $vswhere) { & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find 'MSBuild\**\Bin\MSBuild.exe' | Select-Object -First 1 } else { $null }
+$MSBuild
+if ($MSBuild) { & $MSBuild -version }
+
+# Prove a targeting pack actually landed. A Build Tools install can report success and still
+# skip a pack you never named, so check the exact version your project targets. Expect True.
+Test-Path "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.6.2"
+Test-Path "${env:ProgramFiles(x86)}\Reference Assemblies\Microsoft\Framework\.NETFramework\v3.5"
 ```
 
 <br>
