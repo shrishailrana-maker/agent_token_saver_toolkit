@@ -107,7 +107,7 @@ This Windows setup has 17 numbered steps (Step 1 of 17 to Step 17 of 17), shown 
 | W3 | Essential | Installs uv tools, Graphify, parsing libraries, and Excel support. |
 | W4 | Usually needed | Configures rclone for cloud transfer. Skip if the machine never uploads outputs. |
 | W5 | Essential | Verifies the installed essentials in a fresh terminal. |
-| W6-W9 | Need for .NET | Installs .NET SDK/runtime, Visual Studio Build Tools, .NET Framework packs, and .NET global tools. |
+| W6-W9 | Need for .NET | Installs .NET 10 SDK/runtime, Visual Studio Build Tools, every .NET Framework pack from 2.0 to 4.8.1, and .NET global tools. |
 | W10-W11b | Need for web/QA/security checks | Installs Node QA tools, browser tooling, Trivy, Nuclei, and Nmap. |
 | W12-W13b | Optional | Installs WSL, Hyper-V, Windows Sandbox, GUI/database tools, and optional JDK. |
 | W14 | Maintenance | Updates installed tools later. |
@@ -362,6 +362,18 @@ if (Get-Module -ListAvailable -Name ImportExcel) { 'OK   ImportExcel module' } e
 
 Skip this part entirely on machines that never build .NET.
 
+Between them, Steps 7 to 9 cover every .NET version from 2.0 to 10. Use this to find the one you need:
+
+| .NET version you need | Where it comes from | Step |
+| --- | --- | --- |
+| .NET Framework 2.0 and 3.0 | Included in the 3.5 Windows feature. There is no separate install. | 9 |
+| .NET Framework 3.5 | Windows feature `NetFx3` to run it, `Microsoft.Net.Component.3.5.DeveloperTools` to build against it | 9 and 8 |
+| .NET Framework 4.6.2 | `Microsoft.Net.Component.4.6.2.TargetingPack`, or the standalone Developer Pack | 8 and 9 |
+| .NET Framework 4.7 and 4.7.1 | `Microsoft.Net.ComponentGroup.4.6.2-4.7.1.DeveloperTools` | 8 |
+| .NET Framework 4.7.2 | `Microsoft.Net.Component.4.7.2.TargetingPack` | 8 |
+| .NET Framework 4.8 and 4.8.1 | `Microsoft.Net.Component.4.8.SDK` and `4.8.1.SDK`, plus both targeting packs | 8 |
+| .NET 10 | `Microsoft.DotNet.SDK.10`. The SDK is the developer kit, so no targeting pack is needed. | 7 |
+
 ---
 
 <br>
@@ -411,14 +423,18 @@ winget install -e --id Microsoft.NuGet --accept-package-agreements --accept-sour
 
 #### Step 8 of 17 - [Required for Windows .NET/native builds] Admin W7 - Visual Studio Build Tools
 
-Adds MSBuild, C++ tools, Windows SDKs, and .NET targeting packs needed by many Windows and legacy .NET builds. Skip it outside Windows build machines.
+Adds MSBuild, C++ tools, Windows SDKs, and every .NET Framework targeting pack from 3.5 to 4.8.1. Skip it outside Windows build machines.
+
+Name each targeting pack you want. Adding only a workload, even with `--includeRecommended`, installs MSBuild but leaves the older targeting packs out, so a `net462` build still fails afterwards.
 
 <br>
 
 ```powershell
-# MSBuild + C++ + .NET + web build workloads, plus .NET Framework targeting packs.
+# MSBuild + C++ + .NET + web build workloads, plus .NET Framework targeting packs 3.5 through 4.8.1.
 # Component IDs use the documented Microsoft.Net.Component.* names. Single logical line so paste never breaks.
-winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-agreements --accept-source-agreements --override "--quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.MSBuildTools --add Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools --add Microsoft.VisualStudio.Workload.NetWebBuildTools --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.NuGet.BuildTools --add Microsoft.VisualStudio.Component.Roslyn.Compiler --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --add Microsoft.Net.Component.4.8.SDK --add Microsoft.Net.Component.4.8.TargetingPack --add Microsoft.Net.Component.4.8.1.SDK --add Microsoft.Net.Component.4.8.1.TargetingPack --add Microsoft.Net.Component.4.7.2.TargetingPack --add Microsoft.Net.Component.4.6.2.TargetingPack"
+# Workload alone is not enough: 'ManagedDesktopBuildTools --includeRecommended' does NOT bring the
+# 4.6.2 targeting pack, which is why a net462 build can still fail after a "successful" install.
+winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-agreements --accept-source-agreements --override "--quiet --wait --norestart --nocache --add Microsoft.VisualStudio.Workload.MSBuildTools --add Microsoft.VisualStudio.Workload.ManagedDesktopBuildTools --add Microsoft.VisualStudio.Workload.NetWebBuildTools --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.NuGet.BuildTools --add Microsoft.VisualStudio.Component.Roslyn.Compiler --add Microsoft.VisualStudio.Component.Windows11SDK.26100 --add Microsoft.Net.Component.3.5.DeveloperTools --add Microsoft.Net.Component.4.6.2.TargetingPack --add Microsoft.Net.ComponentGroup.4.6.2-4.7.1.DeveloperTools --add Microsoft.Net.Component.4.7.2.TargetingPack --add Microsoft.Net.Component.4.8.SDK --add Microsoft.Net.Component.4.8.TargetingPack --add Microsoft.Net.Component.4.8.1.SDK --add Microsoft.Net.Component.4.8.1.TargetingPack"
 ```
 
 <br>
@@ -429,7 +445,7 @@ winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-a
 
 #### Step 9 of 17 - [Required for legacy .NET Framework] Admin W8 - .NET Framework developer pack + locate MSBuild
 
-Adds legacy .NET Framework targeting support and shows where MSBuild lives. Use it for older net4x projects; skip it for modern-only .NET work.
+Enables the .NET Framework 2.0/3.0/3.5 runtime, adds the 4.x developer packs, and shows where MSBuild lives. Use it for older net2x, net3x, and net4x projects; skip it for modern-only .NET work.
 
 <br>
 
@@ -437,9 +453,15 @@ Adds legacy .NET Framework targeting support and shows where MSBuild lives. Use 
 # FACTS to save guesswork:
 #  - The .NET Framework 4.x RUNTIME is cumulative and in-place: a newer 4.x runtime runs older 4.x apps.
 #    You do NOT need separate runtimes for 4.5 / 4.6 / 4.7.
+#  - .NET Framework 2.0 and 3.0 are NOT separate downloads. They ship inside the 3.5 Windows feature.
 #  - To BUILD against an old target you need that version's TARGETING pack / Developer Pack.
-#    W7 above installs the documented VS component IDs for 4.8, 4.8.1, 4.7.2, and 4.6.2.
+#    W7 above installs the documented VS component IDs for 3.5, 4.6.2 to 4.7.1, 4.7.2, 4.8, and 4.8.1.
 #  - 4.5.2, 4.6, and 4.6.1 are out of support. 4.6.2 reaches end of support on 2027-01-12.
+
+# .NET Framework 2.0 / 3.0 / 3.5 runtime is a Windows feature, not a winget package.
+# Enabling 3.5 also gives you 2.0 and 3.0. Needs internet or Windows install media for the payload.
+Enable-WindowsOptionalFeature -Online -FeatureName NetFx3 -All -NoRestart
+Get-WindowsOptionalFeature -Online -FeatureName NetFx3 | Select-Object FeatureName, State
 
 # General .NET Framework 4.x Developer Pack (latest = 4.8.1 reference assemblies + IntelliSense).
 winget show -e --id Microsoft.DotNet.Framework.DeveloperPack_4
@@ -451,8 +473,10 @@ winget install -e --id Microsoft.DotNet.Framework.DeveloperPack.4.6 --accept-pac
 # 4.5.x (EOL) - install ONLY if a project truly targets 4.5/4.5.1/4.5.2:
 # winget install -e --id Microsoft.DotNet.Framework.DeveloperPack.4.5 --accept-package-agreements --accept-source-agreements
 
-# Show installed targeting packs.
+# What is actually on the machine: targeting packs, Framework runtimes, and modern .NET SDKs.
 Get-ChildItem 'C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework' -Directory | Select-Object -ExpandProperty Name
+Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP' | Select-Object -ExpandProperty PSChildName
+dotnet --list-sdks
 
 # MSBuild is usually off PATH. Teach agents this lookup instead of guessing locations:
 $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
